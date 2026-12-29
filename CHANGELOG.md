@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file.
 
 
+## [3.0.0]
+### Changed
+- Use native ES modules and drop the `esm` package, which crashes on Node 22 and later
+- **Breaking:** Node versions without `require(esm)` support can no longer load the package with `require()`. The `orchestrator` command is unchanged
+
+
 ## [1.1.2] - Tue Oct 19
 ### Added
 - feat(report): Export the executionTimeReprots per browser

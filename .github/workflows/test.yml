@@ -1,24 +1,37 @@
-name: GitHub Actions Demo
-on: [push]
+name: Test
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
 jobs:
-  Explore-GitHub-Actions:
-    runs-on: ubuntu-latest
+  test:
+    name: Node ${{ matrix.node }}
+    # Same image as the webapp-ui-automation workflow that runs this package.
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [16, 20, 22, 24]
     steps:
-      - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
-      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
-      - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
-      - name: Check out repository code
-        uses: actions/checkout@v2
-      - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
-      - run: echo "🖥️ The workflow is now ready to test your code on the runner."
-      - name: List files in the repository
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+      - name: Run the packed package through npx
         run: |
-          ls ${{ github.workspace }}
-      - run: echo "🍏 This job's status is ${{ job.status }}."
-          
-      - name: 🚀 Exeucte the test cases
-        run: |
-          git clone https://github.com/0xIslamTaha/orchestrator-public-use-case.git
-          cd orchestrator-public-use-case
-          npm i
-          npx orchestrator --config orchestrator.json
+          tarball="$PWD/$(npm pack --silent)"
+          mkdir -p "$RUNNER_TEMP/consumer/specs" && cd "$RUNNER_TEMP/consumer"
+          echo 'it("a", () => {});' > specs/a.spec.ts
+          npm init -y > /dev/null
+          npm install "$tarball"
+          SILENT=true npx --no-install orchestrator --gh divide --specsHomePath specs/ --specsDockerPath specs/ | tee out.txt
+          grep -q 'specs/a.spec.ts' out.txt
+        shell: bash

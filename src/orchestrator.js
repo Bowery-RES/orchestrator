@@ -5,10 +5,11 @@ import {merge} from "mochawesome-merge";
 import fs from "fs";
 import arg from "arg";
 import path from "path";
-import {analyseReport} from "./analyseReport";
+import {fileURLToPath} from "url";
+import {analyseReport} from "./analyseReport.js";
 import {checkFileIsExisting, orderBasedOnBrowserDuration, parseJsonFile,} from "./helper.js";
-import * as lg from "./logger";
-import {checkRequirements} from "./checker";
+import * as lg from "./logger.js";
+import {checkRequirements} from "./checker.js";
 
 function execa(command, flag = true) {
   return new Promise((resolve, reject) =>
@@ -69,7 +70,7 @@ function parseArgumentsIntoConfig(rawArgs) {
 
 function overWriteConfig(args) {
   lg.step("Overwrite the config file with the arguments if there is any", true);
-  const configFile = args["--config"] || path.resolve(__dirname, "orchestrator.json");
+  const configFile = args["--config"] || fileURLToPath(new URL("./orchestrator.json", import.meta.url));
   const defaultConfig = JSON.parse(fs.readFileSync(configFile, {encoding:'utf8', flag:'r'}));
   return {
     "parallelizm": 1,

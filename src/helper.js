@@ -2,7 +2,7 @@
 
 import fs from "fs";
 import path from "path";
-import { warn } from './logger'
+import { warn } from './logger.js'
 
 export function checkFileIsExisting(filePath) {
   if (fs.existsSync(filePath)) {
