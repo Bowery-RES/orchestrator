@@ -398,10 +398,14 @@ async function afterPromises(config, timer) {
 
 export async function orchestrator(rawArgs) {
   lg.banner();
-  checkRequirements();
 
   const orchestratorTime = "\n[*] Total execution time";
   const config = overWriteConfig(parseArgumentsIntoConfig(rawArgs));
+
+  // The --gh modes only build commands or reports; they never start containers.
+  if (!config.gh) {
+    checkRequirements();
+  }
 
   if (config.analyseReport) {
     config.executionTimeReportDirPath = path.resolve(
