@@ -2,12 +2,13 @@
 
 import {
   checkFileIsExisting,
+  parseJsonFile,
   orderBasedOnBrowserDuration,
   millisToMinutesAndSeconds,
   writeJsonFile,
 } from "./helper.js";
 import path from "path";
-import * as lg from "./logger";
+import * as lg from "./logger.js";
 
 
 const browsers = ["chrome", "firefox"];
@@ -47,7 +48,7 @@ export function analyseReport(mochaReportPath, executiontimeReportJsonPath) {
   if (checkFileIsExisting(mochaReportPath)) {
     const executionTimeReportDir = path.dirname(executiontimeReportJsonPath);
     const executionTimeReporJson = executiontimeReportJsonPath.split("/").pop();
-    const report = require(mochaReportPath);
+    const report = parseJsonFile(mochaReportPath);
 
     report["results"].forEach( result => {
       let specFile = result["file"].split("/").pop();
